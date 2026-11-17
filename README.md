@@ -98,6 +98,11 @@
 
         <div class="w-14"></div>
 
+        <h1 class="text-lg md:text-2xl tracking-wide text-amber-400 text-center font-opensans-bold m-0 p-0 border-0 flex-1">
+  Sous le manteau de Saint Joseph
+</h1>
+
+
       </div>
     </header>
 
