@@ -1,5 +1,4 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr" class="h-full bg-white">
 <head>
   <meta charset="UTF-8"/>
