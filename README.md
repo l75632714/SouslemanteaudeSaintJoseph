@@ -63,6 +63,16 @@
     .soothing-mode .bg-custom-blue {
       background-color: #1e293b !important;
     }
+
+    /* Animation douce du coffre */
+    .chest-glow {
+      box-shadow: 0 8px 25px rgba(217, 119, 6, 0.35);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .chest-glow:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(217, 119, 6, 0.55);
+    }
   </style>
 </head>
 <body class="bg-white text-slate-800 font-['Open_Sans'] min-h-screen flex flex-col bg-cover bg-center bg-no-repeat bg-fixed transition-colors duration-500" style="background-image: url('sketch1793913958083allrightsreservedtoLouiseÉmilieSchreiber.png'); background-color: #ffffff;">
@@ -96,12 +106,11 @@
           </button>
         </div>
 
-        <div class="w-14"></div>
-
         <h1 class="text-lg md:text-2xl tracking-wide text-amber-400 text-center font-opensans-bold m-0 p-0 border-0 flex-1">
-  Sous le manteau de Saint Joseph
-</h1>
+          Sous le manteau de Saint Joseph
+        </h1>
 
+        <div class="w-14"></div>
 
       </div>
     </header>
@@ -176,7 +185,7 @@
             </div>
           </div>
 
-          <!-- Modale -->
+          <!-- Modale Principale -->
           <div id="interactive-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
             <div id="modal-container" class="bg-white rounded-2xl max-w-2xl w-full p-6 md:p-8 shadow-2xl border border-amber-200 relative animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto">
               <button onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-lg text-lg font-bold cursor-pointer">
@@ -208,12 +217,171 @@
 
   </div>
 
+  <!-- COFFRE DE L'AVENT (Bas à droite - Actif du 1er dimanche de l'Avent au 25 décembre à midi) -->
+  <div id="advent-chest-widget" class="hidden fixed bottom-4 right-4 z-40">
+    <div onclick="openAdventModal()" title="Déposer une intention ou un présent dans le coffre pour l'enfant Jésus." class="relative w-36 md:w-44 rounded-2xl overflow-hidden border-2 border-amber-400 bg-slate-900 chest-glow cursor-pointer group">
+      <img 
+        src="ElevenLabs_image_seedream-5-5_Un coffre, pour_2026-12-07T20_15_20.png" 
+        alt="Coffre pour l'Enfant Jésus" 
+        class="w-full h-auto object-cover block transition-transform duration-500 group-hover:scale-105"
+      />
+      <!-- Zones cliquables sur les cadeaux dorés à l'intérieur du coffre -->
+      <button type="button" onclick="event.stopPropagation(); openAdventModal();" aria-label="Cadeau 1" class="absolute top-[45%] left-[30%] w-10 h-10 rounded-full bg-amber-300/10 hover:bg-amber-300/30 transition cursor-pointer"></button>
+      <button type="button" onclick="event.stopPropagation(); openAdventModal();" aria-label="Cadeau 2" class="absolute top-[52%] left-[52%] w-8 h-8 rounded-full bg-amber-300/10 hover:bg-amber-300/30 transition cursor-pointer"></button>
+      <button type="button" onclick="event.stopPropagation(); openAdventModal();" aria-label="Cadeau 3" class="absolute top-[62%] left-[64%] w-10 h-10 rounded-full bg-amber-300/10 hover:bg-amber-300/30 transition cursor-pointer"></button>
+    </div>
+  </div>
+
+  <!-- MODALE DU COFFRE DE L'AVENT -->
+  <div id="advent-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-amber-300 relative text-slate-800">
+      <button onclick="closeAdventModal()" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 p-1.5 rounded-lg text-lg font-bold cursor-pointer">
+        ✕
+      </button>
+
+      <!-- État 1 : Formulaire de dépôt -->
+      <div id="advent-form-state" class="space-y-4">
+        <div class="flex items-center gap-3">
+          <img src="ElevenLabs_image_seedream-5-5_Un coffre, pour_2026-12-07T20_15_20.png" alt="Coffre" class="w-14 h-14 rounded-xl object-cover border border-amber-300 flex-shrink-0">
+          <h3 class="font-opensans-bold text-base text-amber-800 leading-snug">
+            Déposer une intention ou un présent dans le coffre pour l'enfant Jésus.
+          </h3>
+        </div>
+
+        <textarea 
+          id="advent-intention-input" 
+          rows="4" 
+          placeholder="Écrivez ici votre intention de prière, votre sacrifice ou votre présent spirituel..." 
+          class="w-full rounded-xl border border-amber-200/80 bg-amber-50/30 p-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
+        ></textarea>
+
+        <div class="flex justify-end gap-2">
+          <button onclick="closeAdventModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition cursor-pointer">
+            Annuler
+          </button>
+          <button onclick="submitAdventOffering()" class="px-5 py-2 rounded-xl text-xs font-opensans-bold bg-amber-600 hover:bg-amber-500 text-white shadow-sm transition active:scale-95 cursor-pointer">
+            Déposer dans le coffre
+          </button>
+        </div>
+      </div>
+
+      <!-- État 2 : Animation de dépôt (3 secondes) -->
+      <div id="advent-depositing-state" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-4">
+        <div class="w-20 h-20 rounded-2xl overflow-hidden border-2 border-amber-400 shadow-lg animate-pulse">
+          <img src="ElevenLabs_image_seedream-5-5_Un coffre, pour_2026-12-07T20_15_20.png" alt="Dépôt en cours" class="w-full h-full object-cover">
+        </div>
+        <p class="text-sm font-semibold text-amber-700 italic animate-pulse">
+          Dépôt auprès de l'Enfant Jésus...
+        </p>
+      </div>
+
+      <!-- État 3 : Bénédiction (2 secondes) -->
+      <div id="advent-blessing-state" class="hidden py-12 flex flex-col items-center justify-center text-center">
+        <p class="font-opensans-bold text-2xl text-amber-700 tracking-wide">
+          Dieu vous bénisse
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- Scripts -->
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       renderNeuvaine();
+      initAdventChest();
     });
 
+    /* --- GESTION LITURGIQUE DE L'AVENT (Basé sur la règle de l'AELF) --- */
+    function isAdventPeriod() {
+      const now = new Date();
+      const year = now.getFullYear();
+
+      // Calcul officiel du 1er dimanche de l'Avent (le dimanche le plus proche du 30 novembre)
+      const christmas = new Date(year, 11, 25);
+      const christmasDay = christmas.getDay();
+      const daysBackToFourthSunday = christmasDay === 0 ? 7 : christmasDay;
+      const fourthSundayOfAdvent = new Date(year, 11, 25 - daysBackToFourthSunday);
+      const firstSundayOfAdvent = new Date(fourthSundayOfAdvent);
+      firstSundayOfAdvent.setDate(fourthSundayOfAdvent.getDate() - 21);
+      firstSundayOfAdvent.setHours(0, 0, 0, 0);
+
+      // Fin : 25 décembre à midi (matin de Noël)
+      const christmasMorningEnd = new Date(year, 11, 25, 12, 0, 0, 0);
+
+      return now >= firstSundayOfAdvent && now <= christmasMorningEnd;
+    }
+
+    function initAdventChest() {
+      const widget = document.getElementById("advent-chest-widget");
+      if (!widget) return;
+
+      if (isAdventPeriod()) {
+        widget.classList.remove("hidden");
+      } else {
+        widget.classList.add("hidden");
+      }
+    }
+
+    function openAdventModal() {
+      if (!isAdventPeriod()) return;
+
+      const modal = document.getElementById("advent-modal");
+      const formState = document.getElementById("advent-form-state");
+      const depositingState = document.getElementById("advent-depositing-state");
+      const blessingState = document.getElementById("advent-blessing-state");
+      const input = document.getElementById("advent-intention-input");
+
+      input.value = "";
+      formState.classList.remove("hidden");
+      depositingState.classList.add("hidden");
+      blessingState.classList.add("hidden");
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeAdventModal() {
+      const modal = document.getElementById("advent-modal");
+      modal.classList.add("hidden");
+    }
+
+    function submitAdventOffering() {
+      const input = document.getElementById("advent-intention-input");
+      const text = input.value.trim();
+
+      if (!text) {
+        input.focus();
+        input.classList.add("ring-2", "ring-red-400");
+        setTimeout(() => input.classList.remove("ring-2", "ring-red-400"), 1500);
+        return;
+      }
+
+      // Sauvegarde locale discrète des offrandes de l'Avent
+      const year = new Date().getFullYear();
+      const storageKey = `avent_coffre_${year}`;
+      const existing = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      existing.push({ date: new Date().toISOString(), text: text });
+      localStorage.setItem(storageKey, JSON.stringify(existing));
+
+      const formState = document.getElementById("advent-form-state");
+      const depositingState = document.getElementById("advent-depositing-state");
+      const blessingState = document.getElementById("advent-blessing-state");
+
+      // Étape 1 : Dépôt dans le coffre (3 secondes)
+      formState.classList.add("hidden");
+      depositingState.classList.remove("hidden");
+
+      setTimeout(() => {
+        // Étape 2 : Affichage de "Dieu vous bénisse" (2 secondes)
+        depositingState.classList.add("hidden");
+        blessingState.classList.remove("hidden");
+
+        setTimeout(() => {
+          closeAdventModal();
+        }, 2000);
+      }, 3000);
+    }
+
+    /* --- GESTION DE LA NEUVAINE --- */
     function renderNeuvaine() {
       const container = document.getElementById("neuvaine-list");
       if (!container) return;
@@ -408,7 +576,7 @@
             <p><strong>Source :</strong> nd-de-graces.com</p>
           </div>
         `;
-      } else if (prayerKey ==='pie-x') {
+      } else if (prayerKey === 'pie-x') {
         content.innerHTML = `
           <div class="flex items-center justify-between mb-4 pb-2">
             <button onclick="openModal('dates')" class="text-xs font-bold text-red-700 hover:text-red-800 flex items-center gap-1 cursor-pointer">
@@ -422,7 +590,7 @@
             <p>de travailler avec reconnaissance et joie, regardant comme un honneur d’employer et de développer par le travail les dons reçus de Dieu ;</p>
             <p>de travailler avec ordre, paix, modération et patience, sans jamais reculer devant la lassitude et les difficultés ;</p>
             <p>de travailler surtout avec pureté d’intention et avec détachement de moi-même ayant sans cesse devant les yeux la mort et le compte que je devrai rendre du temps perdu, des talents inutilisés, du bien omis et des vaines complaisances dans le succès, si funeste à l’œuvre de Dieu.</p>
-            <p>Tout pour Jésus, tout pour Marie, tout à votre imitation, patriarche Joseph ! telle sera ma devise à la vie à la mort. Ainsi soit-il.</p>
+            <p>Tout pour Jésus, tout pour Marie, tout à votre imitation, patriarche Joseph ! telle sera ma devise à la vie à la mort. Ainsi soit-il</p>
           </div>
           <div class="text-[11px] text-slate-400 border-t border-slate-100 pt-3 text-center">
             <p><strong>Prière de saint Pie X au glorieux Saint Joseph, modèle des travailleurs</strong></p>
